@@ -1,0 +1,78 @@
+[package]
+name = "fmb-gui"
+description = "FRUC Motion Blur desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+build = "build.rs"
+
+[lib]
+name = "fmb_gui"
+path = "src/lib.rs"
+doctest = false
+
+[[bin]]
+name = "fruc-motion-blur"
+path = "src/main.rs"
+
+# The installer's window (packaging/build.ps1 appends the Inno Setup installer to it).
+[[bin]]
+name = "fmb-setup"
+path = "src/setup_exe.rs"
+
+[features]
+default = ["cpu-host"]
+# The GPU-free host (CPU rasteriser + GDI), used when no hardware GPU adapter works.
+cpu-host = ["dep:softbuffer", "dep:bytemuck"]
+# Scripted in-app self-test and fake jobs (FMB_SELFTEST). Never enabled in release packaging.
+selftest = []
+
+[dependencies]
+fmb-core.workspace = true
+fmb-queue.workspace = true
+fmb-flow.workspace = true
+# Stage 2: the Updates card and banner.
+fmb-update.workspace = true
+fmb-shell.workspace = true
+serde_json.workspace = true
+sha2 = "0.11.3"
+
+# wgpu renderer only; fonts come from Windows (Segoe UI) plus the system font fallback.
+eframe = { version = "0.38", default-features = false, features = [
+    "wgpu",
+    "accesskit",
+    "clipboard",
+    "system_fonts",
+] }
+egui = { version = "0.38", default-features = false }
+egui_extras = { version = "0.38", default-features = false }
+# The same egui-winit eframe uses (input, IME, clipboard and cursors for the CPU host).
+egui-winit = { version = "0.38", default-features = false }
+egui_system_font_provider = "0.38"
+raw-window-handle = "0.6"
+rfd = "0.18"
+log = "0.4"
+# The pictures on the preset buttons.
+png = "0.18"
+# The comparison pictures (docs/options) in the tooltips.
+zune-jpeg = "0.5"
+softbuffer = { version = "0.4.8", default-features = false, optional = true }
+bytemuck = { version = "1", optional = true }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Registry",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+winresource = "0.1"

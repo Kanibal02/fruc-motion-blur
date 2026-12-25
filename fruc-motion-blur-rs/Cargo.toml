@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/queue", "crates/cli", "crates/gui", "crates/shell", "crates/update", "crates/flow"]
+# The new flow-blur engine is prototyped separately (it has its own [workspace] table).
+exclude = ["crates/native"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+authors = ["Kanibal02"]
+repository = "https://github.com/Kanibal02/fruc-motion-blur"
+
+[workspace.dependencies]
+fmb-core = { path = "crates/core" }
+fmb-queue = { path = "crates/queue" }
+fmb-flow = { path = "crates/flow" }
+fmb-shell = { path = "crates/shell" }
+fmb-update = { path = "crates/update" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Optimised but quick to link: for day-to-day work on the GUI (`cargo run --profile fast -p fmb-gui`).
+# Release uses thin LTO with one codegen unit, which relinks the whole graph on every change.
+[profile.fast]
+inherits = "release"
+lto = "off"
+codegen-units = 16
+strip = false

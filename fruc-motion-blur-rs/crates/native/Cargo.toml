@@ -1,0 +1,29 @@
+[package]
+name = "fmb-native"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Optical-flow vector motion blur on NVIDIA VK_NV_optical_flow (native engine for FRUC Motion Blur)"
+
+# Standalone for now; will join the main workspace later.
+[workspace]
+
+[lib]
+name = "fmb_native"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fmb-lab"
+path = "src/bin/fmb-lab.rs"
+
+[dependencies]
+ash = "0.38"
+naga = { version = "30", default-features = false, features = ["wgsl-in", "spv-out"] }
+png = "0.18"
+clap = { version = "4.6", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Pipes"] }
+
+[profile.release]
+debug = 1

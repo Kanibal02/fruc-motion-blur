@@ -1,0 +1,6 @@
+target/
+target*/
+compare/
+*.part
+*.log
+dist/

@@ -1,0 +1,39 @@
+[package]
+name = "fmb-core"
+description = "FRUC Motion Blur engine: settings, config, probing, capabilities, ffmpeg commands and the job runner (no UI code)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# A stand-in for ffmpeg used by tests/process.rs (no GPU needed). Tiny; not part of any
+# shipped program.
+[[bin]]
+name = "fmb-fake-ffmpeg"
+path = "tests/support/fake_ffmpeg.rs"
+test = false
+doc = false
+
+[dependencies]
+serde.workspace = true
+# float_roundtrip: serde_json's default float parser can be 1 ulp off; Python's json is exact.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[target."cfg(not(windows))".dependencies]
+shared_child = "1.1"
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }

@@ -1,0 +1,15 @@
+[package]
+name = "fmb-flow"
+description = "Adapter: the fmb-native flow-blur engine behind fmb-core's NativeRenderer seam"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+fmb-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Path dependency only: crates/native stays out of the workspace members (own [workspace]).
+fmb-native = { path = "../native" }

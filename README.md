@@ -1,127 +1,116 @@
 # FRUC Motion Blur
 
-A native Windows desktop GUI for GPU-only Vulkan frame-rate up-conversion and temporal frame mixing with a bundled FFmpeg build. It turns ordinary video into a motion-blurred result through this hardware filter chain:
+**Adds real-looking motion blur to your game clips, after you recorded them.** Drop the clips in, pick a
+look, press Render. Your health bar, crosshair and chat stay sharp.
 
-```text
-fruc_vulkan=fps=source_fps*MULTIPLIER:perf=PERF:grid=GRID,
-libplacebo=fps=SOURCE_FPS:frame_mixer=MIXER
-```
+![The program with a few clips in the list](docs/images/app.png)
 
-The input is Vulkan-decoded, both filters remain on GPU, and the result is encoded with the selected H.264, H.265/HEVC, or AV1 Vulkan encoder. No CPU interpolation or `hwdownload` path is used.
+> [!IMPORTANT]
+> You need an **NVIDIA RTX 30 series card or newer** (30, 40, 50) and Windows 10 or 11. Older NVIDIA cards,
+> AMD and Intel don't have the motion hardware it works with. The program tells you if your card can't do it.
 
-## Requirements
+## What it looks like
 
-- Windows 10/11
-- Python 3.10 or newer (tested with Python 3.12)
-- A Vulkan-capable GPU and driver supporting the FFmpeg filters in use
-- `ffmpeg.exe` and `ffprobe.exe` in `ffmpeg/bin/`, or compatible binaries on `PATH`
-- The Python packages in `requirements.txt`
+| Your recording | Short | Long |
+| --- | --- | --- |
+| ![No blur](fruc-motion-blur-rs/docs/options/original.jpg) | ![Short blur](fruc-motion-blur-rs/docs/options/blur-amount-100.jpg) | ![Long blur](fruc-motion-blur-rs/docs/options/blur-amount-200.jpg) |
+| every frame is frozen | clear, natural blur | strong, extra smooth |
 
-Install the GUI dependencies:
+The game's own UI doesn't get smeared along with the world:
 
-```powershell
-python -m pip install -r requirements.txt
-```
+| Your recording | Without protection | With it (always on by default) |
+| --- | --- | --- |
+| ![Original HUD](fruc-motion-blur-rs/docs/options/hud-original.jpg) | ![Smeared HUD](fruc-motion-blur-rs/docs/options/hud-off.jpg) | ![Sharp HUD](fruc-motion-blur-rs/docs/options/hud-on.jpg) |
 
-## Launch
+## Get it
 
-Double-click `fruc_motion_blur.pyw`, or run:
+1. Download the newest `FRUC-Motion-Blur-Setup` from the [releases page](https://github.com/Kanibal02/fruc-motion-blur/releases/latest).
+2. Run it. It installs for your account only and doesn't ask for admin rights.
 
-```powershell
-python .\fruc_motion_blur.pyw
-```
+Windows may say "Windows protected your PC", because the installer isn't signed. Click **More info**, then
+**Run anyway**. Everything it needs is inside, FFmpeg too.
 
-Drop files or a folder onto the add area. Folder drops scan supported videos in that folder only; they are intentionally not recursive. Choose a preset or individual settings and select **Start Queue**.
+## How to use it
 
-The PySide6 interface keeps the console-free `.pyw` launcher while providing native drag-and-drop, dark/light/system themes, animated pickers and progress, smooth settings scrolling, and a scalable Qt layout. Mouse-wheel input over a picker or slider always scrolls the settings panel instead of changing the hovered value. Select a finished item and use **Render again** to immediately process only that file with the settings currently shown; its previous output is kept and the new render receives the usual numbered suffix.
+1. **Drop clips** or whole folders on the window. Or right-click a video: **Send to**, **FRUC Motion Blur**.
+2. Pick **Short** or **Long**. If you're not sure: Short.
+3. Press **Render**.
 
-## Studio interface
+The blurred clip appears next to the original, with `_flowblur_` in its name. **Your original is never
+changed.**
 
-![The native FRUC Motion Blur studio interface](docs/studio-ui.png)
+| Setting | When to use it |
+| --- | --- |
+| **Speed** | long clips, or when you're in a hurry |
+| **Balanced** | almost always. A 1440p clip with 60 fps takes about as long as it plays on an RTX 4070 SUPER |
+| **Quality** | the final version of an edit. Takes 3 to 5 times as long, with the fewest artifacts |
 
-*Actual Qt UI capture with illustrative queue data.*
+Every other option is explained with photos in **[What the options do](fruc-motion-blur-rs/docs/options/README.md)**.
 
-- A violet and mint palette, illustrated motion trails, one-click look cards, and a queue with two-line clip details and distinct status badges.
-- Hover transitions, refresh-aware pickers and progress, and animated disclosure of the log and advanced settings.
-- **Motion on / off** in the header saves a reduced-motion preference. Decorative motion pauses during rendering and when the window is inactive, hidden, or minimized. The motion study is an illustration, not a preview of the output video.
-- **Ctrl+O** adds videos; **Ctrl+Enter** starts the queue. Keyboard focus remains visible, and the primary controls fit the 1060×700 minimum window.
-- Completed clips retain their original sample count when the settings change. Remux progress starts at zero for its own stage, and the final summary distinguishes completed, failed, and cancelled jobs.
+### Only blur the part you need
 
-## Render behavior
+Press **Cut** (or right-click a clip) to render only the first or last seconds, or something like 0:31 to
+0:52. The original stays whole.
 
-- Source FPS comes from `avg_frame_rate`, with `r_frame_rate` as a fallback. The rational value is preserved.
-- Cover-art streams are excluded when choosing the video, and the render maps the same stream that was probed. Missing or non-finite stream duration falls back to valid container duration.
-- Default settings are 4× FRUC, Fast performance, grid 4, `linear` mixing, 100% blur amount, H.264 Vulkan QP 28, and one render at a time. The parallel-render control allows 1–4 simultaneous jobs; higher values share GPU, VRAM, and disk bandwidth.
-- Output names follow `inputname_FRUC4x_blur_59.94fps.mp4`. Existing files are never overwritten; a numbered suffix is added.
-- H.264/HEVC render through MPEG-TS; AV1 uses Matroska. When automatic MP4 remux is enabled, FFmpeg stream-copies the completed intermediate to MP4 with `+faststart`.
-- AAC, AC-3, E-AC-3, and MP3 audio are copied. Other audio formats are converted to high-bitrate AAC for container compatibility.
-- A failed render removes its incomplete intermediate. A failed or cancelled MP4 remux removes the incomplete MP4 but keeps the already-valid TS/MKV.
-- If MP4 remux fails, the preserved TS/MKV is available through **Open output**. Launch errors also clean up reserved temporary files and process handles.
-- **Cancel Active** gracefully ends current renders, remuxes completed frames to partial MP4 files when possible, and continues with waiting jobs. **Stop Queue** ends active items, preserves any usable intermediate files, and leaves remaining jobs waiting.
+![Choosing a part of a clip on its timeline](docs/images/cut.png)
 
-## Presets and mixer support
+## What it can do
 
-At startup the app validates Vulkan plus `fruc_vulkan`, `libplacebo`, every available Vulkan codec, and each proposed libplacebo mixer against the selected Vulkan device. Unsupported codecs and mixers are not shown. The app exposes the two useful blur mixers accepted by the supplied build:
+- **Flow blur**, our own engine: it measures how every part of the picture moves and blurs it along exactly
+  that way, on the graphics card.
+- **HUD protection** finds everything that stands still on the screen and keeps it sharp.
+- **AI Masking** (experimental): a small neural network that looks for the game's UI instead. Slower, but it
+  also finds menus that open, maps and changing numbers. [Photos](fruc-motion-blur-rs/docs/options/README.md#ai-masking)
+- **60 to 120 fps** with RIFE, a neural network that draws the missing frames.
+  [Photos](fruc-motion-blur-rs/docs/options/README.md#rife)
+- **Classic**, the engine of the first version, is still there.
+- Many clips in one go, with H.264, H.265 or AV1 files as the result.
+- Takes MP4, MKV, MOV, WebM, AVI and more, upright phone videos too. HDR clips come out as normal SDR.
+- Looks for updates by itself and installs them when you say so.
 
-- `linear`
-- `hermite`
+## Questions
 
-**Linear** is the default and produces more visible motion blur. **Hermite** produces less blur. `oversample` is intentionally hidden because its result is barely blurred, and `cubic` is rejected by the build. The exact filter and command are visible under **Advanced**.
+<details>
+<summary><b>Is anything uploaded?</b></summary>
 
-Higher multipliers use safe GPU reductions. 8× uses staged libplacebo mixing. For 12×/16×, `blend_vulkan` first averages adjacent generated-frame pairs before libplacebo mixing; this preserves every sample while avoiding libplacebo's broken timing for streams above 1000 FPS.
+No. Everything happens on your PC. The program only asks GitHub whether there's a new version, and you can
+turn that off.
+</details>
 
-**Blur amount** independently adjusts libplacebo's temporal-kernel width from 25% to 200%. The 100% default is byte-for-byte equivalent to the previous filter configuration; lower values shorten the trail and higher values lengthen it without changing the FRUC multiplier.
+<details>
+<summary><b>Which recording settings are best?</b></summary>
 
-Custom Bezier temporal weighting, explicit shutter phase, and arbitrary sample-weight curves are not exposed because the detected FFmpeg/libplacebo interface provides only a named `frame_mixer`. Implementing those controls honestly would require a verified custom shader/filter path; a GUI slider alone would be cosmetic.
+60 fps or more, and turn off the game's own motion blur, or you get both. More frames per second make the
+blur more accurate.
+</details>
 
-## Settings and logs
+<details>
+<summary><b>The file is too big, or looks blocky</b></summary>
 
-Settings are saved to:
+Change **Quality** on the Encoder tab. Lower numbers look better and make bigger files; 28 is normal.
+[See the difference](fruc-motion-blur-rs/docs/options/README.md#file-quality).
+</details>
 
-```text
-%LOCALAPPDATA%\FRUCMotionBlur\settings.json
-```
+<details>
+<summary><b>A part of my UI gets blurred</b></summary>
 
-The in-app log is capped. Rotating persistent logs are stored in:
+Open **Advanced** and raise **Sensitivity**, or try **AI Masking**.
+</details>
 
-```text
-%LOCALAPPDATA%\FRUCMotionBlur\logs\fruc-motion-blur.log
-```
+<details>
+<summary><b>It says my graphics card can't be used</b></summary>
 
-FFmpeg child processes are launched without console windows. Cancellation first sends `q`, then terminates, then kills only if the process does not exit.
+If it's an RTX 30 card or newer, install the newest NVIDIA driver and restart the PC. On a laptop, check that
+the NVIDIA card is turned on. Other cards can't run it.
+</details>
 
-## Tests
+## For developers
 
-Run the standard-library test suite:
+The program is written in Rust. How to build it, the command line tool and the tests:
+[fruc-motion-blur-rs](fruc-motion-blur-rs/README.md). The first version in Python: [docs/python-app.md](docs/python-app.md).
 
-```powershell
-python -m unittest discover -v
-```
+## Credits and licence
 
-Tests cover rational FPS handling, exact filter construction, Vulkan argument order, audio fallback, safe output naming, progress parsing, and settings persistence.
-
-Regression tests also cover malformed settings, cover-art and duration metadata, remux recovery, process cleanup, stale GPU checks, preset clicks, reduced motion, minimum window size, and queue transitions. GitHub Actions runs the suite on Windows with Python 3.10 / Qt 6.8 at 100% scaling and Python 3.12 / current supported Qt at 150% scaling, then uploads actual Qt screenshots of empty, ready, rendering, light, compact, and advanced views. These captures use illustrative queue fixtures and do not validate GPU rendering.
-
-To reproduce the screenshots locally without a GPU:
-
-```powershell
-python tools/capture_ui.py --output ui-captures
-```
-
-Actual `fruc_vulkan` rendering still requires the compatible FFmpeg build and a supported Windows GPU; the automated tests do not replace an end-to-end render on that hardware.
-
-## Project structure
-
-```text
-fruc_motion_blur.pyw       Windows GUI entry point
-fruc_app/app.py            PySide6 interface and main-thread event handling
-fruc_app/animation.py      Refresh-aware tweens and reduced-motion handling
-fruc_app/studio.py         Native painted motion study, preset cards, and queue rows
-fruc_app/ffmpeg.py         Probe, capability, command, naming, and progress helpers
-fruc_app/renderer.py       Parallel workers and process lifecycle
-fruc_app/models.py         Jobs, settings, statuses, and media metadata
-fruc_app/settings.py       JSON settings persistence
-fruc_app/paths.py          Bundled binary and app-data paths
-tests/test_core.py         Unit tests
-ffmpeg/bin/                Local FFmpeg executables (not committed due to size)
-```
+MIT, see [LICENSE](LICENSE). Quality mode uses [RIFE](https://github.com/hzwer/Practical-RIFE) (MIT) for
+the pictures between frames. Reading and writing videos is done by [FFmpeg](https://ffmpeg.org), which is
+included under the GPL v3.
