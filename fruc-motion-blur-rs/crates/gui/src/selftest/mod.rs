@@ -358,7 +358,7 @@ fn update_script() -> Vec<Step> {
     s.extend(click("tab3"));
     s.push(mode(Mode::UpToDate));
     s.extend(check_now());
-    s.push(expect("update.note", r#""You're up to date (1.0.0)""#));
+    s.push(expect("update.note", r#""You're up to date (1.0.1)""#));
     s.extend([Step::Move("update_check_now"), Step::Wait(0.6)]);
     s.extend(shot("updates_card_uptodate"));
     // The preference and what it does now.
@@ -387,7 +387,7 @@ fn update_script() -> Vec<Step> {
         expect("update.note", r#""Update available: 9.9.9""#),
         expect(
             "update.banner",
-            r#""FRUC Motion Blur 9.9.9 is available (you have 1.0.0)""#,
+            r#""FRUC Motion Blur 9.9.9 is available (you have 1.0.1)""#,
         ),
         Step::ExpectShown("update:Update now", true),
         Step::ExpectShown("update:Download", false),
@@ -709,6 +709,12 @@ fn ai_script() -> Vec<Step> {
     s.extend(click("double_fps"));
     s.extend([Wait(0.4), expect("output_fps", "0")]);
     s.push(ExpectEnabled("seg:120 fps", false));
+    s.extend(click("merge_audio"));
+    s.extend([Wait(0.5), expect("merge_audio", "true")]);
+    s.extend([Move("merge_audio"), Wait(1.2)]);
+    s.extend(shot("audio"));
+    s.extend(click("merge_audio"));
+    s.extend([Wait(0.4), expect("merge_audio", "false")]);
     s.extend(click("tab0"));
     s.extend(click("advanced"));
     s.extend([Wait(0.6), Wheel("settings_area", -4000.0), Wait(0.8)]);
@@ -1169,6 +1175,9 @@ fn settings_script() -> Vec<Step> {
     let mut s = vec![Wait(1.0), Do(Cmd::LoadFake(4)), Wait(0.6)];
     // ---- Blur
     s.extend(click("tab0"));
+    // (a first start opens with Flow blur)
+    s.extend(click("seg:Classic"));
+    s.push(Wait(0.5));
     s.push(ExpectShown("blur_amount", false));
     s.extend(click("advanced"));
     s.extend([Wait(0.3), ExpectShown("blur_amount", true)]);

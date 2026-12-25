@@ -229,6 +229,17 @@ piece of grass, enlarged. The largest of these files is 11 times the size of the
 | **4/6**: 32 | **5/6**: 36 | **6/6**: 40 (smallest file) |
 | ![32](file-quality-32.jpg) | ![36](file-quality-36.jpg) | ![40 (smallest file)](file-quality-40.jpg) |
 
+## Audio
+
+**Merge all audio tracks into one**, on the Encoder tab. For recordings with the game on one track and your
+voice on another: most players, Discord and upload sites only play the first track, so your voice is missing
+there. With this on, the new clip has one track with everything, each part as loud as before.
+
+- Off (normal): every track is kept, so you can still edit them one by one.
+- Leave it off if your first track already has everything, like some recording setups do. You would hear your
+  voice twice.
+- Clips with only one track stay as they are.
+
 ## Samples (Classic engine)
 
 The Classic engine invents this many in-between frames and mixes them. More make smoother trails,

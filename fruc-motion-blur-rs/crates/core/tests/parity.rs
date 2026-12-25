@@ -1,7 +1,6 @@
-//! Golden parity tests: fmb-core against what the Python engine (`fruc_app/ffmpeg.py`,
-//! `models.py`, `settings.py`) returned for the same inputs. The fixtures in
-//! `tests/fixtures/` were produced by `tools/gen_fixtures.py` and are a frozen record; they
-//! are never edited by hand.
+//! Golden parity tests: fmb-core against what the engine of the first version (written in
+//! Python) returned for the same inputs. The fixtures in `tests/fixtures/` are a frozen record;
+//! they are never edited by hand.
 //!
 //! Everything is compared exactly. Where the port differs on purpose, the Python-expected
 //! value is rewritten by a named rule and the number of cases each rule touched is printed
@@ -459,6 +458,7 @@ fn settings_loading_matches_python() {
             linear_light: s.linear_light,
             output_fps: s.output_fps,
             double_fps: s.double_fps,
+            merge_audio: s.merge_audio,
             ..defaults.clone()
         };
         check(&mut errs, "new settings", &defaults, &rust_only);

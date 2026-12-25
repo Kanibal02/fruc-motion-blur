@@ -91,6 +91,9 @@ pub struct Cli {
     /// (up to --fps, 120 without it)
     #[arg(long, help_heading = NATIVE)]
     pub double_fps: bool,
+    /// mix all audio tracks of a clip (game, voice) into one instead of keeping them apart
+    #[arg(long)]
+    pub merge_audio: bool,
     /// do not soften unreliable motion
     #[arg(long, help_heading = NATIVE)]
     pub no_artifact_guard: bool,
@@ -264,6 +267,9 @@ impl Cli {
         if self.double_fps {
             s.double_fps = true;
         }
+        if self.merge_audio {
+            s.merge_audio = true;
+        }
         if self.no_hud_protect {
             s.hud_protect = false;
         }
@@ -420,6 +426,7 @@ mod tests {
             low_priority: false,
             output_fps: 60,
             double_fps: false,
+            merge_audio: false,
         };
         assert_eq!(s, expected);
         assert_eq!(workers(&s, 2), 2);

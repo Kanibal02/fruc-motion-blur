@@ -1,11 +1,9 @@
 # Golden fixtures
 
-Written by `tools/gen_fixtures.py` from the Python app one folder above the workspace
-(`fruc_app/ffmpeg.py`, `models.py`, `settings.py`), with one seeded RNG; re-running it gives
-byte-identical files (checked with `PYTHONHASHSEED=0` and `=1`). Never edit these by hand:
-change the generator and re-run it (`PYTHONHASHSEED=0 python tools/gen_fixtures.py` from
-`fruc-motion-blur-rs`). `tests/parity.rs` compares every case exactly; deliberate differences
-are named rules there and in docs/DESIGN.md section 3.
+What the first version of the program, written in Python, returned for the same inputs. That
+version is no longer in the repository, so these files are a frozen record: never edit them.
+`tests/parity.rs` compares every case exactly; deliberate differences are named rules there and in
+docs/DESIGN.md section 3.
 
 | File | Cases | What |
 |---|---|---|

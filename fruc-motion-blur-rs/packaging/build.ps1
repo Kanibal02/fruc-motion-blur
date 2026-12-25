@@ -89,7 +89,7 @@ $Vendored = @(
 )
 
 $Root = Split-Path -Parent $PSScriptRoot
-# The git repository root (the Python app's folder) holds ffmpeg\bin; the Cargo workspace is
+# The git repository root holds ffmpeg\bin; the Cargo workspace is
 # its fruc-motion-blur-rs subfolder.
 $RepoRoot = Split-Path -Parent $Root
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)

@@ -530,6 +530,11 @@ pub fn native_settings_text(s: &Settings) -> String {
     } else {
         fps
     };
+    let fps = if s.merge_audio {
+        format!("{fps} merge_audio=true")
+    } else {
+        fps
+    };
     let ai = if s.ai_masking && s.hud_protect {
         " ai_masking=true"
     } else {

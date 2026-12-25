@@ -1,6 +1,6 @@
 # FRUC Motion Blur (Rust)
 
-A Rust rewrite of FRUC Motion Blur, the Python app in the parent folder. It adds motion blur to
+The program itself. It adds motion blur to
 gameplay recordings: frames are interpolated on the GPU and then mixed down to the output rate.
 Windows 10+ x64 only. How it is built up: [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -21,7 +21,7 @@ Windows 10+ x64 only. How it is built up: [docs/DESIGN.md](docs/DESIGN.md).
 
 - **Classic** (`Engine::Fruc`, CLI `--engine fruc`). This one works. ffmpeg does all the work:
   Vulkan decode, then `fruc_vulkan` interpolation, then libplacebo `frame_mixer`, then Vulkan
-  encode. The commands match the Python app's exactly, and golden fixtures in
+  encode. The commands match those of the first version (written in Python) exactly, and golden fixtures in
   `crates/core/tests` check this. Three differences, all on purpose:
   - Sources whose video starts after 0 keep their start offset, so no black frames are added.
   - `output_fps` (`--fps 30|60|120`, GUI Encoder tab "Frame rate") renders clips recorded
@@ -65,7 +65,8 @@ ffmpeg and ffprobe are looked up in this order:
 1. `$FMB_FFMPEG_DIR`
 2. `ffmpeg\`, then `ffmpeg\bin\`, next to the exe
 3. `ffmpeg\bin\` in any parent folder of the exe. In development this finds the repository's
-   `ffmpeg/bin/` one level above this workspace.
+   `ffmpeg/bin/` one level above this workspace. Git ignores that folder: put `ffmpeg.exe` and
+   `ffprobe.exe` there yourself.
 4. PATH
 
 The build needs the `fruc_vulkan` filter and libplacebo, so a stock ffmpeg is not enough for the
@@ -78,7 +79,7 @@ Settings are stored in `settings-v2.json`. The folder is the first that applies:
 2. the exe's folder, if `settings-v2.json` or `settings.json` is already there (portable mode)
 3. `%LOCALAPPDATA%\FRUCMotionBlur`
 
-The Python app's `settings.json` in that folder is never written. It is read once, to migrate
+The first version's `settings.json` in that folder is never written. It is read once, to migrate
 settings, while no `settings-v2.json` exists. The GUI's log (`render.log`, plus `render.old.log`
 once a log passes 5 MB) is in the same folder.
 

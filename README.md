@@ -64,6 +64,8 @@ Press **Cut** (or right-click a clip) to render only the first or last seconds, 
 - **60 to 120 fps** with RIFE, a neural network that draws the missing frames.
   [Photos](fruc-motion-blur-rs/docs/options/README.md#rife)
 - **Classic**, the engine of the first version, is still there.
+- Keeps every audio track, or merges them into one so your voice is heard everywhere.
+  [When to use it](fruc-motion-blur-rs/docs/options/README.md#audio)
 - Many clips in one go, with H.264, H.265 or AV1 files as the result.
 - Takes MP4, MKV, MOV, WebM, AVI and more, upright phone videos too. HDR clips come out as normal SDR.
 - Looks for updates by itself and installs them when you say so.
@@ -107,7 +109,7 @@ the NVIDIA card is turned on. Other cards can't run it.
 ## For developers
 
 The program is written in Rust. How to build it, the command line tool and the tests:
-[fruc-motion-blur-rs](fruc-motion-blur-rs/README.md). The first version in Python: [docs/python-app.md](docs/python-app.md).
+[fruc-motion-blur-rs](fruc-motion-blur-rs/README.md).
 
 ## Credits and licence
 

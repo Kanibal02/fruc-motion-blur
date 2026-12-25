@@ -3,18 +3,19 @@
 This is the contract the crates are built against. If you need to change a public item named
 here, change this file in the same edit and keep the workspace compiling.
 
-The Python app in the repository root (`fruc_app/`) is the behaviour reference. The look and the
+The first version, written in Python and no longer in the repository, is the behaviour reference of
+the Classic engine; what it did is recorded in `crates/core/tests/fixtures`. The look and the
 plumbing come from the owner's other program, a video compressor.
 
 ## 1. Workspace
 
 ```
 fruc-motion-blur-rs/
-  Cargo.toml          workspace: resolver "3", edition 2024, version 1.0.0, MIT, profiles release + fast
+  Cargo.toml          workspace: resolver "3", edition 2024, version, MIT, profiles release + fast
   crates/core         fmb-core    engine, no UI: settings, config, probe, capabilities, ffmpeg commands, process runner, one-job runner
   crates/queue        fmb-queue   job queue with snapshots, revision counter and notify callback
   crates/cli          fmb-cli     binary `fmb`
-  crates/gui          fmb-gui     binary `fruc-motion-blur` (window title "FRUC Motion Blur 1.0.0")
+  crates/gui          fmb-gui     binary `fruc-motion-blur` (window title "FRUC Motion Blur <version>")
   crates/shell        fmb-shell   single instance, Explorer/clipboard helpers (from vidcomp-shell)
   crates/update       fmb-update  GitHub release check + verified installer download (ported from the owner's other program)
   crates/flow         fmb-flow    adapter: `renderer() -> Arc<dyn NativeRenderer>` over fmb-native

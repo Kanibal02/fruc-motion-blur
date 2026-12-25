@@ -90,6 +90,7 @@ fn apply_rate(p: &mut nat::NativeParams, fps: fmb_core::Rational) {
 
 fn apply_settings(p: &mut nat::NativeParams, s: &Settings) {
     use fmb_core::{Codec, FlowQuality, Mode, Weighting};
+    p.merge_audio = s.merge_audio;
     p.mode = match s.mode {
         Mode::Speed => nat::Mode::Speed,
         Mode::Balanced => nat::Mode::Balanced,
@@ -318,6 +319,26 @@ fn summary(st: &Stats, out_rate: fmb_core::Rational) -> Vec<String> {
 mod tests {
     use super::*;
     use fmb_core::{Codec, FlowQuality, Mode, Weighting};
+
+    /// Both engines mix audio tracks with the same filters, and only when asked to.
+    #[test]
+    fn audio_tracks_are_mixed_the_same_way() {
+        for n in 2..5 {
+            assert_eq!(
+                fmb_core::merge_audio_graph(1, n),
+                nat::io::merge_audio_graph(1, n)
+            );
+        }
+        for merge_audio in [false, true] {
+            let s = Settings {
+                merge_audio,
+                ..Settings::default()
+            };
+            let mut p = nat::NativeParams::new("in.mp4".into(), "o.ts".into(), "ffmpeg".into());
+            apply_settings(&mut p, &s);
+            assert_eq!(p.merge_audio, merge_audio);
+        }
+    }
 
     #[test]
     fn settings_map_to_engine_params() {

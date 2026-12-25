@@ -18,8 +18,8 @@ pub use caps::{Capabilities, detect_capabilities, detect_capabilities_with};
 pub use command::{
     DEINTERLACE, build_remux_command, build_remux_command_for, build_render_command,
     classic_notices, classic_support_error, classic_support_fix, command_text, filter_chain,
-    flow_rate_notices, fps_filename_text, input_notices, output_paths, output_rate,
-    output_rate_note, output_rate_text, plan_output_paths, vulkan_decodes,
+    flow_rate_notices, fps_filename_text, input_notices, merge_audio_graph, output_paths,
+    output_rate, output_rate_note, output_rate_text, plan_output_paths, vulkan_decodes,
 };
 pub use config::{APP_NAME, CONFIG_VERSION, Config, config_dir, config_path, log_dir};
 pub use error::{Error, Result};

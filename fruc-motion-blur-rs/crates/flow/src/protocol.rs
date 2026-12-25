@@ -124,6 +124,7 @@ struct ParamsDef {
     dump_dir: Option<PathBuf>,
     output_fps: u32,
     double_rate: bool,
+    merge_audio: bool,
     low_priority: bool,
     retry_device_lost: bool,
     #[serde(skip)]
@@ -236,6 +237,7 @@ mod tests {
         p.low_priority = true;
         p.output_fps = 60;
         p.double_rate = true;
+        p.merge_audio = true;
         (p.fps_num, p.fps_den) = (120_000, 1001);
         #[cfg(windows)]
         {

@@ -1239,7 +1239,7 @@ dependencies = [
 
 [[package]]
 name = "fmb-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "clap",
  "ctrlc",
@@ -1253,7 +1253,7 @@ dependencies = [
 
 [[package]]
 name = "fmb-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1264,7 +1264,7 @@ dependencies = [
 
 [[package]]
 name = "fmb-flow"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fmb-core",
  "fmb-native",
@@ -1274,7 +1274,7 @@ dependencies = [
 
 [[package]]
 name = "fmb-gui"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "bytemuck",
  "eframe",
@@ -1312,7 +1312,7 @@ dependencies = [
 
 [[package]]
 name = "fmb-queue"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fmb-core",
  "tempfile",
@@ -1320,14 +1320,14 @@ dependencies = [
 
 [[package]]
 name = "fmb-shell"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "windows 0.101.0",
 ]
 
 [[package]]
 name = "fmb-update"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "semver",
  "serde",

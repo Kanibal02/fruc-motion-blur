@@ -668,7 +668,7 @@ fn set_mode(cx: &mut Cx<'_>, mode: Mode) {
 }
 
 /// A switch with its "i" that belongs to no preset.
-fn switch(ui: &mut egui::Ui, on: &mut bool, text: &str, topic: &'static str) -> egui::Response {
+pub fn switch(ui: &mut egui::Ui, on: &mut bool, text: &str, topic: &'static str) -> egui::Response {
     ui.horizontal(|ui| {
         let r = check(ui, on, text);
         info_button(ui, topic);

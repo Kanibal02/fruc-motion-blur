@@ -291,6 +291,8 @@ pub struct Settings {
     /// Flow blur: twice the frame rate (60 -> 120), RIFE makes the frames in between; only as
     /// far as `output_fps` allows (0: up to 120)
     pub double_fps: bool,
+    /// Clips with several audio tracks (game, voice): all of them mixed into one
+    pub merge_audio: bool,
 }
 
 impl Default for Settings {
@@ -322,6 +324,7 @@ impl Default for Settings {
             linear_light: false,
             output_fps: 0,
             double_fps: false,
+            merge_audio: false,
         }
     }
 }
@@ -446,6 +449,7 @@ impl Settings {
             linear_light: boolean("linear_light", d.linear_light),
             output_fps: chosen("output_fps", &OUTPUT_FPS, d.output_fps),
             double_fps: boolean("double_fps", d.double_fps),
+            merge_audio: boolean("merge_audio", d.merge_audio),
         }
     }
 
@@ -518,6 +522,7 @@ mod tests {
             linear_light: true,
             output_fps: 60,
             double_fps: true,
+            merge_audio: true,
         };
         let text = serde_json::to_string(&s).unwrap();
         assert!(text.contains(r#""engine":"native""#), "{text}");

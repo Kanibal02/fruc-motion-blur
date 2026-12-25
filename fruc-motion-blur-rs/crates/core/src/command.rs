@@ -287,9 +287,14 @@ pub fn classic_notices(probe: &ProbeInfo, s: &Settings) -> Vec<String> {
     }
     if probe.audio_codecs.len() > 1 {
         out.push(format!(
-            "notice: {} audio tracks ({}): all of them are kept",
+            "notice: {} audio tracks ({}): {}",
             probe.audio_codecs.len(),
-            probe.audio_codecs.join(", ")
+            probe.audio_codecs.join(", "),
+            if s.merge_audio {
+                "merged into one"
+            } else {
+                "all of them are kept"
+            }
         ));
     }
     let out_rate = output_rate(probe, s);
@@ -508,6 +513,28 @@ pub fn av1_download(probe: &ProbeInfo) -> &'static str {
     }
 }
 
+/// The filter graph that mixes the `tracks` audio tracks of input number `input` into one,
+/// `[mixed]`: every track at its own loudness (`normalize=0`; the limiter only works where the
+/// sum would clip) and at its own start time (`first_pts=0`). The sound starts 1024 samples in,
+/// because the AAC encoder puts that many in front of it: without the trim the picture would
+/// begin 21 ms after the sound. The Flow blur engine has the same
+/// one (`fmb_native::io::merge_audio_graph`).
+pub fn merge_audio_graph(input: usize, tracks: usize) -> String {
+    let mut graph = String::new();
+    let mut inputs = String::new();
+    for i in 0..tracks {
+        graph.push_str(&format!(
+            "[{input}:a:{i}]aresample=48000:async=1:first_pts=0,\
+             aformat=channel_layouts=stereo[track{i}];"
+        ));
+        inputs.push_str(&format!("[track{i}]"));
+    }
+    format!(
+        "{graph}{inputs}amix=inputs={tracks}:duration=longest:normalize=0,\
+         alimiter=limit=0.95:level=0:latency=1,atrim=start_sample=1024[mixed]"
+    )
+}
+
 /// The render argv without the program (Python `build_render_command` minus `argv[0]`).
 ///
 /// Deliberate difference (`RULE_AV1_NVENC`): AV1 is encoded with `av1_nvenc` after
@@ -525,7 +552,13 @@ pub fn build_render_command(
 ) -> Vec<String> {
     let copyable = |codec: Option<&str>| codec.is_some_and(|a| COPYABLE_AUDIO.contains(&a));
     let several_tracks = probe.audio_codecs.len() > 1;
-    let (audio_map, audio): (&str, Vec<String>) = if several_tracks {
+    let merge = several_tracks && s.merge_audio;
+    let (audio_map, audio): (&str, Vec<String>) = if merge {
+        (
+            "[mixed]",
+            ["-c:a", "aac", "-b:a", "320k"].map(String::from).to_vec(),
+        )
+    } else if several_tracks {
         // RULE_ALL_AUDIO_TRACKS: every track, each copied or made AAC by the same rule.
         let mut args = Vec::new();
         for (i, codec) in probe.audio_codecs.iter().enumerate() {
@@ -597,6 +630,10 @@ pub fn build_render_command(
         args.extend(["-ss".into(), "0".into()]);
     }
     args.extend(video_filter);
+    if merge {
+        args.push("-filter_complex".into());
+        args.push(merge_audio_graph(0, probe.audio_codecs.len()));
+    }
     args.extend(["-map", audio_map, "-c:v", s.codec.classic_encoder(), "-qp"].map(String::from));
     args.push(s.codec.encoder_qp(s.qp).to_string());
     if start_offset_us(probe) > 0 {
@@ -1299,11 +1336,29 @@ mod tests {
         );
         let remux = build_remux_command_for(Path::new("o.ts"), Path::new("o.mp4"), &p, &s);
         assert!(remux.join(" ").contains("-map 0:v:0 -map 0:a? -c copy"));
-        // One track: exactly the old command.
-        p.audio_codecs = vec!["aac".into()];
-        let one = build_render_command(Path::new("in.mp4"), Path::new("o.ts"), &p, &s);
+        // Merged: one AAC track out of all three.
+        let one = Settings {
+            merge_audio: true,
+            ..s.clone()
+        };
+        let a = build_render_command(Path::new("in.mp4"), Path::new("o.ts"), &p, &one);
+        let joined = a.join(" ");
         assert!(
-            one.join(" ")
+            joined.contains("[track0][track1][track2]amix=inputs=3:"),
+            "{joined}"
+        );
+        assert!(
+            joined.contains("-map [mixed] -c:v h264_vulkan -qp 28 -c:a aac -b:a 320k -progress"),
+            "{joined}"
+        );
+        assert!(!joined.contains("0:a?"), "{joined}");
+        // One track: exactly the old command, also with merging on.
+        p.audio_codecs = vec!["aac".into()];
+        let old = build_render_command(Path::new("in.mp4"), Path::new("o.ts"), &p, &s);
+        let merging = build_render_command(Path::new("in.mp4"), Path::new("o.ts"), &p, &one);
+        assert_eq!(old, merging);
+        assert!(
+            old.join(" ")
                 .contains("-map 0:a:0? -c:v h264_vulkan -qp 28 -c:a copy -progress")
         );
         assert_eq!(

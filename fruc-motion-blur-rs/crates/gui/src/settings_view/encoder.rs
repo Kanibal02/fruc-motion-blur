@@ -3,6 +3,7 @@
 //! to be.
 
 use super::Cx;
+use super::blur::switch;
 use crate::picture;
 use crate::widgets::{
     Segment, Shots, card, combo, form_row, form_row_info, hint, info_label_width, marked_slider,
@@ -141,10 +142,23 @@ pub fn show(ui: &mut egui::Ui, cx: &mut Cx<'_>) {
         }
     });
     card(ui, "Audio", |ui| {
+        let text = "Merge all audio tracks into one";
+        let r = switch(ui, &mut cx.settings.merge_audio, text, "#audio");
+        crate::probe_ui!(ui, r, "merge_audio");
+        cx.settings_changed(tip(
+            r,
+            "For clips with the game and your voice on separate tracks: most players, Discord and \
+             upload sites only play the first one. Leave it off if the first track already has \
+             everything, or if you want to edit the tracks yourself.",
+        ));
         hint(
             ui,
-            "Every audio track is kept: AAC, AC-3, E-AC-3 and MP3 are copied, anything else \
-             becomes AAC 320k.",
+            if cx.settings.merge_audio {
+                "Clips with one track stay as they are."
+            } else {
+                "Every audio track is kept: AAC, AC-3, E-AC-3 and MP3 are copied, anything else \
+                 becomes AAC 320k."
+            },
         );
     });
 }

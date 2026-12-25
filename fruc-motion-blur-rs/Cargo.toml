@@ -5,7 +5,7 @@ members = ["crates/core", "crates/queue", "crates/cli", "crates/gui", "crates/sh
 exclude = ["crates/native"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license = "MIT"
 authors = ["Kanibal02"]

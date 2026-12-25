@@ -127,6 +127,8 @@ pub struct NativeParams {
     /// the blur is that of the doubled clip (`shutter` counts its frames). Not together with
     /// `output_fps`.
     pub double_rate: bool,
+    /// A clip with several audio tracks: all of them mixed into one
+    pub merge_audio: bool,
     /// per-pixel static-overlay guard (detailed pixel unchanged over 3 frames but long vector)
     pub artifact_guard: bool,
     /// blend in linear light: the blur shader converts every sample BT.709 limited YCbCr ->
@@ -186,6 +188,7 @@ impl NativeParams {
             hud_sensitivity: 0.5,
             ai_masking: false,
             double_rate: false,
+            merge_audio: false,
             artifact_guard: true,
             linear_light: false,
             mode: Mode::Balanced,
@@ -793,6 +796,7 @@ fn render_impl(
         audio_from: Some(&p.input),
         audio_codec: info.audio_codec.as_deref(),
         audio_codecs: &info.audio_codecs,
+        merge_audio: p.merge_audio,
         rotation: info.rotation,
         sar_num: info.sar_num,
         sar_den: info.sar_den,

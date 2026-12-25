@@ -501,6 +501,8 @@ pub struct EncodeSpec<'a> {
     /// codec names of ALL audio streams of `audio_from` (every one is mapped; empty = only
     /// `audio_codec`, the first)
     pub audio_codecs: &'a [String],
+    /// several tracks: mix them into one
+    pub merge_audio: bool,
     /// display-matrix rotation for the output (ffprobe convention, degrees CCW; 0 = none),
     /// written with `-display_rotation` (Matroska/MP4/MOV keep it, MPEG-TS cannot)
     pub rotation: f64,
@@ -593,6 +595,24 @@ fn spawn_stderr_tail(child: &mut Child, log: Option<LogTx>) -> StderrTail {
     (tail, th)
 }
 
+/// The filter graph that mixes the `tracks` audio tracks of input number `input` into one,
+/// `[mixed]`. The same as `fmb_core::merge_audio_graph` (a test in fmb-flow compares them).
+pub fn merge_audio_graph(input: usize, tracks: usize) -> String {
+    let mut graph = String::new();
+    let mut inputs = String::new();
+    for i in 0..tracks {
+        graph.push_str(&format!(
+            "[{input}:a:{i}]aresample=48000:async=1:first_pts=0,\
+             aformat=channel_layouts=stereo[track{i}];"
+        ));
+        inputs.push_str(&format!("[track{i}]"));
+    }
+    format!(
+        "{graph}{inputs}amix=inputs={tracks}:duration=longest:normalize=0,\
+         alimiter=limit=0.95:level=0:latency=1,atrim=start_sample=1024[mixed]"
+    )
+}
+
 /// Audio codecs that are stream-copied; anything else is re-encoded to AAC 320k.
 pub fn audio_copyable(codec: &str) -> bool {
     matches!(codec, "aac" | "ac3" | "eac3" | "mp3")
@@ -671,14 +691,28 @@ impl Encoder {
         if let (Some(a), true) = (s.audio_from, with_audio) {
             cmd.args(seek_args(s.start, seg_end));
             cmd.arg("-i").arg(a);
+            let merge = s.merge_audio && s.audio_codecs.len() > 1;
+            if merge {
+                cmd.args([
+                    "-filter_complex",
+                    &merge_audio_graph(1, s.audio_codecs.len()),
+                ]);
+            }
             // every audio track, each copied when the codec allows it, else AAC 320k
-            cmd.args(["-map", "0:v:0", "-map", "1:a?"]);
+            cmd.args([
+                "-map",
+                "0:v:0",
+                "-map",
+                if merge { "[mixed]" } else { "1:a?" },
+            ]);
             let codecs: Vec<&str> = if s.audio_codecs.is_empty() {
                 s.audio_codec.into_iter().collect()
             } else {
                 s.audio_codecs.iter().map(|c| c.as_str()).collect()
             };
-            if codecs.iter().all(|c| audio_copyable(c)) {
+            if merge {
+                cmd.args(["-c:a", "aac", "-b:a", "320k"]);
+            } else if codecs.iter().all(|c| audio_copyable(c)) {
                 cmd.args(["-c:a", "copy"]);
             } else {
                 for (i, c) in codecs.iter().enumerate() {
